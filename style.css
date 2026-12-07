@@ -1,0 +1,43 @@
+/* VOICE: friendly and playful, but tidy, like a good board game
+   IDEA: the cube sits still in front of you; arrows on it show where the stickers go
+   PICTURE: a big 3D cube with turn arrows; small live cubes in the guide
+   COLOUR and TYPE: white or graphite table, the six cube colours as accents, blue for actions; Rubik
+   LAYOUT: cube, stages and steps on the left, the paint map on the right; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#15171c,#eef0f3);--mut:light-dark(#5b6170,#a0a7b3);--pan:light-dark(#f1f2f5,#1b1e26);--line:light-dark(#dde0e7,#2c313c);--acc:#0a4fd1;--accT:light-dark(#0a4fd1,#7fa6ff);--accS:light-dark(#e3eafc,#1f2c4d);--err:light-dark(#b3122a,#ff7083);--ok:light-dark(#0b7a3b,#45d483)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--accT)}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--pan);cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.bar{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:14px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo svg{width:30px;height:30px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:500;min-height:40px;display:flex;align-items:center}
+.nav a[aria-current=page]{background:var(--pan)}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{border:0;background:none;padding:0 12px;min-height:38px;cursor:pointer;font-weight:500;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.foot{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+
+/* 3D cube */
+.cv{position:relative;perspective:1100px;display:grid;place-items:center;user-select:none}
+.cv.drag{cursor:grab;touch-action:none}.cv.drag:active{cursor:grabbing}
+.cv-cube{position:relative;width:0;height:0;transform-style:preserve-3d}
+.cv-cube.smooth{transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.cv .cb{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.cv .f{position:absolute;width:var(--s,40px);height:var(--s,40px);left:calc(var(--s,40px)/-2);top:calc(var(--s,40px)/-2);background:#0c0d10;border-radius:14%}
+.cv .st{position:absolute;inset:6%;border-radius:16%;box-shadow:inset 0 -3px 0 #0002,inset 0 2px 0 #fff5}
+.cv .st.empty{background:repeating-linear-gradient(45deg,#8d929c 0 5px,#a8adb6 5px 10px)!important}
+.cv .ov{position:absolute;pointer-events:none;transition:opacity .15s}
+.cv .ov svg{display:block;width:100%;height:100%;overflow:visible}
+.cv-cube.anim .ov{opacity:0}
+@media(max-width:600px){.bar{padding-top:10px;padding-bottom:6px}.nav{order:3;width:100%}.nav a{flex:1;justify-content:center}}

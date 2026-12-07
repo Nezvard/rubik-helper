@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Як зібрати кубик Рубика: гайд для новачків</title>
+<meta name="description" content="Покроковий гайд для новачків: 7 етапів і живі 3D-кубики, що показують кожен хід. Метод з пиф-пафом. UA / EN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 9.5 16 17 3 9.5Z' fill='%23ffd400' stroke='%230c0d10' stroke-width='1.6'/%3E%3Cpath d='M3 9.5 16 17v14L3 23.5Z' fill='%2300a24a' stroke='%230c0d10' stroke-width='1.6'/%3E%3Cpath d='M29 9.5 16 17v14l13-7.5Z' fill='%23d0182f' stroke='%230c0d10' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.doc{max-width:880px;margin:0 auto;padding:8px max(5vw,16px) 0}
+.ghero h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+.lead{font-size:19px;margin:12px 0}
+.mut{color:var(--mut);font-size:15px}
+.ghero p:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ovw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:26px 0 10px;padding:14px;background:var(--pan);border-radius:20px}
+.ovw figure{margin:0;text-align:center}
+.ovw .gcx{height:96px}
+.ovw figcaption{font-size:12px;color:var(--mut);line-height:1.25}
+.ovw figcaption b{display:block;color:var(--ink);font-size:13px}
+@media(max-width:700px){.ovw{grid-template-columns:repeat(4,minmax(0,1fr))}}
+section{padding:34px 0 6px;border-top:1px solid var(--line);margin-top:30px;display:flow-root}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+h2 .n{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:22px}
+#s1 .n{background:#f4f4f1;color:#15171c;border:2px solid #0c0d10}#s2 .n{background:#00a24a}#s3 .n{background:#d0182f}#s4 .n{background:#ffd400;color:#15171c}#s5 .n{background:#0a4fd1}#s6 .n{background:#ff6a13}#s7 .n{background:#15171c}
+h3{font-size:20px;font-weight:700;margin:24px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+p,li{max-width:68ch}
+ol,ul{padding-left:22px}li{margin:5px 0}
+.goal{float:right;margin:0 0 10px 18px;width:150px;text-align:center}
+.goal .gcx{height:140px}
+.goal figcaption{font-size:13px;color:var(--mut)}
+@media(max-width:560px){.goal{width:112px;margin-left:10px}.goal .gcx{height:104px}}
+code.a{font:600 15px/1.4 Rubik,sans-serif;background:var(--accS);color:var(--accT);padding:2px 8px;border-radius:7px;white-space:nowrap}
+.tip{background:var(--pan);border-radius:14px;padding:12px 16px;max-width:none}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:13px}
+.player{clear:both;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:center;background:var(--pan);border-radius:20px;padding:14px;margin:16px 0}
+.pl-cube{height:250px}
+.pl-side{display:flex;flex-direction:column;gap:10px}
+.pl-seq,.nbtn{display:flex;flex-wrap:wrap;gap:5px}
+.chip,.nbtn button{min-width:40px;min-height:38px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px}
+.chip.done{opacity:.4}.chip.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.pl-ctl{display:flex;flex-wrap:wrap;gap:6px}
+.pl-ctl .btn{min-height:40px;padding:0 12px;font-size:15px}
+.ndesc{margin:0;min-height:1.55em;font-size:15px}
+.player .mut{margin:0}
+.nbtn button:nth-child(3n){margin-right:8px}
+@media(max-width:600px){.player{grid-template-columns:minmax(0,1fr)}.pl-cube{height:220px}}
+</style>
+</head>
+<body data-page="pageGuide">
+<header class="bar">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5 16 17 3 9.5Z" fill="#ffd400" stroke="#0c0d10" stroke-width="1.6"/><path d="M3 9.5 16 17v14L3 23.5Z" fill="#00a24a" stroke="#0c0d10" stroke-width="1.6"/><path d="M29 9.5 16 17v14l13-7.5Z" fill="#d0182f" stroke="#0c0d10" stroke-width="1.6"/></svg><span data-t="brand">Кубик-помічник</span></a>
+  <nav class="nav"><a href="index.html" data-t="navSolver">Розв'язувач</a><a href="guide.html" aria-current="page" data-t="navGuide">Гайд для новачків</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button data-l="uk" aria-pressed="true">UA</button><button data-l="en" aria-pressed="false">EN</button></div>
+</header>
+<main class="doc" id="guide"><p>…</p></main>
+<footer class="foot"><span data-t="brand"></span> · <a href="index.html" data-t="navSolver"></a></footer>
+<script src="solver.js"></script>
+<script src="view.js"></script>
+<script src="i18n.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

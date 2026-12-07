@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кубик Рубика: розв'язувач</title>
+<meta name="description" content="Розфарбуй свій кубик Рубика і дивись, яку грань крутити: 3D-кубик зі стрілками, режим для новачків і гайд. UA / EN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 9.5 16 17 3 9.5Z' fill='%23ffd400' stroke='%230c0d10' stroke-width='1.6'/%3E%3Cpath d='M3 9.5 16 17v14L3 23.5Z' fill='%2300a24a' stroke='%230c0d10' stroke-width='1.6'/%3E%3Cpath d='M29 9.5 16 17v14l13-7.5Z' fill='%23d0182f' stroke='%230c0d10' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}
+.hero{max-width:1240px;margin:0 auto;padding-top:8px;padding-bottom:0}
+.hero h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+.hero p{margin:10px 0 0;color:var(--mut);max-width:64ch}
+.how{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.how li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:start;background:var(--pan);border-radius:16px;padding:12px 14px}
+.how i{grid-row:span 2;font-style:normal;font-weight:800;font-size:20px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.how li:nth-child(1) i{background:#00a24a}.how li:nth-child(2) i{background:#0a4fd1}.how li:nth-child(3) i{background:#d0182f}
+.how b{font-weight:700}.how span{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);max-width:1240px;margin:0 auto}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-page="pageApp">
+<header class="bar">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9.5 16 17 3 9.5Z" fill="#ffd400" stroke="#0c0d10" stroke-width="1.6"/><path d="M3 9.5 16 17v14L3 23.5Z" fill="#00a24a" stroke="#0c0d10" stroke-width="1.6"/><path d="M29 9.5 16 17v14l13-7.5Z" fill="#d0182f" stroke="#0c0d10" stroke-width="1.6"/></svg><span data-t="brand">Кубик-помічник</span></a>
+  <nav class="nav"><a href="index.html" aria-current="page" data-t="navSolver">Розв'язувач</a><a href="guide.html" data-t="navGuide">Гайд для новачків</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button data-l="uk" aria-pressed="true">UA</button><button data-l="en" aria-pressed="false">EN</button></div>
+</header>
+
+<section class="band hero">
+  <h1 data-t="appTitle">Кубик Рубика: що крутити далі</h1>
+  <p data-t="appLead">Розфарбуй розгортку як свій кубик, і сайт покаже кожен поворот стрілками.</p>
+  <ol class="how">
+    <li><i>1</i><b data-t="how1t">Розфарбуй</b><span data-t="how1d"></span></li>
+    <li><i>2</i><b data-t="how2t">Натисни «Розв'язати»</b><span data-t="how2d"></span></li>
+    <li><i>3</i><b data-t="how3t">Крути за стрілками</b><span data-t="how3d"></span></li>
+  </ol>
+</section>
+
+<style>
+.stage{background:var(--pan);border-radius:22px;padding:clamp(14px,2vw,22px);display:flex;flex-direction:column;gap:14px}
+.scene{height:clamp(300px,44vw,430px);border-radius:16px;background:radial-gradient(60% 55% at 50% 45%,light-dark(#ffffff,#262a35),transparent 70%)}
+.reset{position:absolute;right:10px;top:10px;min-height:36px;padding:0 12px;font-size:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;z-index:2}
+.dhint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--mut);pointer-events:none;display:none}
+@media(min-width:601px){.dhint{display:block}}
+.hold{font-size:14px;color:var(--mut);margin:0}
+.hold b{color:var(--ink);font-weight:500}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pill{flex:none;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer;white-space:nowrap}
+.pill.done{opacity:.5}
+.pill.cur{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.sbox{display:flex;flex-direction:column;gap:6px}
+.stt{font-size:13px;color:var(--accT);font-weight:700;margin:0}
+.sexp{font-size:15px;color:var(--mut);margin:0}
+.alg{display:inline-block;font-size:14px;font-weight:500;padding:3px 10px;border-radius:8px;background:var(--accS);color:var(--accT);align-self:flex-start}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;min-height:84px}
+.mv{font-size:clamp(36px,6vw,50px);font-weight:800;line-height:1;min-width:2.4ch;text-align:center;padding:10px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.desc{font-size:17px;font-weight:500}
+.sub{font-size:14px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl .grow{flex:1 1 120px}
+.ctl .btn.pri{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{min-width:40px;min-height:34px;padding:0 7px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;font-size:15px}
+.chip.r{font-style:italic;color:var(--mut)}
+.chip.done{opacity:.4}
+.chip.cur{background:var(--acc);border-color:var(--acc);color:#fff;font-style:normal}
+.gap{width:10px}
+.idle{color:var(--mut);font-size:15px;margin:0}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:32px}
+.opt input{width:18px;height:18px;accent-color:var(--acc)}
+</style>
+<main class="band wrap">
+<section class="stage" aria-label="3D">
+  <div class="scene" id="scene"><button class="reset" id="bView" data-t="viewReset">Вирівняти вигляд</button><span class="dhint" data-t="dragHint"></span></div>
+  <p class="hold" id="hold"></p>
+  <div class="pills" id="pills" hidden></div>
+  <div class="sbox" id="stepBox"></div>
+  <div class="ctl">
+    <button class="btn" id="bStart" disabled data-t="bStart">На початок</button>
+    <button class="btn" id="bPrev" disabled data-t="bPrev">Назад</button>
+    <button class="btn pri grow" id="bNext" disabled data-t="bNext">Далі</button>
+    <button class="btn" id="bPlay" disabled>Програти все</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <label class="opt"><input type="checkbox" id="slow"> <span data-t="slow">Повільна анімація</span></label>
+</section>
+
+<style>
+.edit{display:flex;flex-direction:column;gap:16px}
+.edit h2{font-size:24px;font-weight:700;display:flex;align-items:baseline;gap:10px}
+.edit h2 small{font-size:13px;font-weight:700;color:var(--accT);text-transform:none}
+.ph{margin:-8px 0 0;color:var(--mut);font-size:15px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer}
+.pc i{display:block;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);box-shadow:inset 0 -4px 0 #0002}
+.pc[aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+.pc small{font-size:13px;color:var(--mut)}
+.pc small.bad{color:var(--err);font-weight:700}
+.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;max-width:500px}
+.fw{display:flex;flex-direction:column;gap:3px}
+.cap{font-size:13px;color:var(--mut);line-height:1.2}
+.face{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;background:#0c0d10;border-radius:9px}
+.cell{aspect-ratio:1;border:0;border-radius:5px;cursor:pointer;padding:0;box-shadow:inset 0 -3px 0 #0002}
+.cell.empty{background:repeating-linear-gradient(45deg,#8d929c 0 5px,#a8adb6 5px 10px)}
+.cell.ctr{box-shadow:inset 0 0 0 3px #0c0d1066}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:500px}
+.seg button{min-height:52px;border:0;background:var(--bg);cursor:pointer;padding:6px 10px;font-size:15px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seg button small{font-size:12px;opacity:.75}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.msg{margin:0;font-size:15px;min-height:1.55em}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.guide{margin:0;padding-left:20px;font-size:15px;color:var(--mut)}
+.guide li{margin:2px 0}
+.guide b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--mut);margin:0}
+.legend{border-top:1px solid var(--line);padding-top:12px;font-size:15px;color:var(--mut);margin:0}
+.legend b{color:var(--ink);font-weight:500}
+</style>
+<section class="edit" aria-label="Paint">
+  <h2><small data-t="step1">Крок 1</small><span data-t="yourCube">Твій кубик</span></h2>
+  <p class="ph" data-t="paintHint"></p>
+  <div class="pal" id="pal"></div>
+  <div class="net" id="net"></div>
+  <p class="note" id="sample" data-t="sample"></p>
+  <h2><small data-t="step2">Крок 2</small><span data-t="mode">Як збирати?</span></h2>
+  <div class="seg" role="group">
+    <button id="mLearn" aria-pressed="true"><span data-t="mLearn"></span><small data-t="mLearnSub"></small></button>
+    <button id="mFast" aria-pressed="false"><span data-t="mFast"></span><small data-t="mFastSub"></small></button>
+  </div>
+  <div class="acts">
+    <button class="btn pri" id="bSolve" data-t="bSolve">Розв'язати</button>
+    <button class="btn" id="bMix" data-t="bMix">Перемішати</button>
+    <button class="btn" id="bReset" data-t="bReset">Зібраний</button>
+    <button class="btn" id="bClear" data-t="bClear">Очистити</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <ul class="guide" data-t="tips"></ul>
+  <p class="legend"><span data-t="legend"></span> <a href="guide.html" data-t="legendLink"></a></p>
+</section>
+</main>
+<footer class="foot"><span data-t="brand"></span> · <a href="guide.html" data-t="navGuide"></a></footer>
+
+<script src="solver.js"></script>
+<script src="view.js"></script>
+<script src="i18n.js"></script>
+<script>
+{
+const {FACES,apply,lbl,split,spec,isSolved,applySeq}=CUBE;
+const t=I18N.t;
+const COL=CubeView.COL,KEYS=Object.keys(COL);
+const SOLVED=CUBE_SOLVED;
+const LIB=['https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js','https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js'];
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const view=new CubeView($('scene'),{drag:true,net:SOLVED});
+
+// ---------- messages that re-translate ----------
+let lastMsg=null;
+const say=(fn,cls)=>{lastMsg=fn?[fn,cls]:null;const m=$('msg');m.textContent=fn?fn():'';m.className='msg'+(cls?' '+cls:'')};
+const sayK=(k,cls,...a)=>say(()=>t(k,...a),cls);
+
+// ---------- editor ----------
+let net=SOLVED.slice(),brush='W',mode='learn';
+const pal=$('pal'),netEl=$('net');
+pal.innerHTML=KEYS.map(k=>`<button class="pc" data-k="${k}" aria-pressed="${k===brush}"><i style="background:${COL[k]}"></i><small></small></button>`).join('');
+pal.addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;brush=b.dataset.k;pal.querySelectorAll('.pc').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const PLACE={U:[2,1],L:[1,2],F:[2,2],R:[3,2],B:[4,2],D:[2,3]};
+netEl.innerHTML=[...FACES].map((f,fi)=>`<div class="fw" style="grid-column:${PLACE[f][0]};grid-row:${PLACE[f][1]}"><span class="cap" data-f="${f}"></span><div class="face">${
+  Array.from({length:9},(_,k)=>`<button class="cell${k===4?' ctr':''}" data-i="${fi*9+k}"></button>`).join('')}</div></div>`).join('');
+const cells=[...netEl.querySelectorAll('.cell')];
+netEl.addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c||busy)return;const i=+c.dataset.i;if(net[i]===brush)return;net[i]=brush;edited()});
+function labels(){
+  netEl.querySelectorAll('.cap').forEach(c=>c.textContent=t('f'+c.dataset.f));
+  cells.forEach(c=>{const i=+c.dataset.i;c.setAttribute('aria-label',t('cell',t('f'+FACES[i/9|0]),i%9+1))});
+  pal.querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-label',t('color',b.dataset.k)));
+}
+function drawNet(){
+  cells.forEach((c,i)=>{c.classList.toggle('empty',!net[i]);c.style.background=net[i]?COL[net[i]]:''});
+  pal.querySelectorAll('.pc').forEach(b=>{const n=net.filter(v=>v===b.dataset.k).length,s=b.querySelector('small');s.textContent=n+'/9';s.classList.toggle('bad',n!==9)});
+}
+function holdLine(){const s=view.readNet(),u=s[4],f=s[22];$('hold').innerHTML=u&&f?t('hold',u,f):''}
+function setNet(n,sample){if(busy)return;net=n;$('sample').hidden=!sample;clearSolution();drawNet();view.build(net);holdLine()}
+function edited(){$('sample').hidden=true;clearSolution();drawNet();view.build(net);holdLine();say(null)}
+$('bReset').onclick=()=>{setNet(SOLVED.slice());say(null)};
+$('bClear').onclick=()=>{setNet(SOLVED.map((v,i)=>i%9===4?v:''));sayK('cleared')};
+const RND=()=>{const out=[];let last='';while(out.length<22){const f=FACES[Math.random()*6|0];if(f===last)continue;last=f;out.push(f+['',"'",'2'][Math.random()*3|0])}return out.join(' ')};
+$('bMix').onclick=()=>{if(busy)return;setNet(applySeq(SOLVED,RND()),true);sayK('mixed')};
+function setMode(m){
+  if(busy)return;mode=m;$('mLearn').setAttribute('aria-pressed',m==='learn');$('mFast').setAttribute('aria-pressed',m==='fast');
+  if(m==='fast')getSolver();
+  if(items.length)solve();
+}
+$('mLearn').onclick=()=>setMode('learn');$('mFast').onclick=()=>setMode('fast');
+$('bView').onclick=()=>view.resetView();
+$('slow').onchange=e=>{view.speed=e.target.checked?2:1};
+
+// ---------- fast solver (cubejs, two-phase algorithm) ----------
+function check(s){
+  var c=Cube.fromString(s);
+  if(c.asString()!==s)return{err:'pieces'};
+  var i,co=0,eo=0;
+  for(i=0;i<8;i++)co+=c.co[i];
+  for(i=0;i<12;i++)eo+=c.eo[i];
+  if(co%3)return{err:'twist'};
+  if(eo%2)return{err:'flip'};
+  var par=function(a){var n=0,j,k;for(j=0;j<a.length;j++)for(k=j+1;k<a.length;k++)if(a[j]>a[k])n++;return n%2};
+  if(par(c.cp)!==par(c.ep))return{err:'parity'};
+  if(c.isSolved())return{sol:''};
+  var sol=c.solve();
+  var t=Cube.fromString(s);t.move(sol);
+  if(!t.isSolved())return{err:'fail'};
+  return{sol:sol};
+}
+const loadScript=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=j;document.head.append(e)});
+async function mainThread(){
+  for(const u of LIB)await loadScript(u);
+  await new Promise(r=>setTimeout(r,60));
+  Cube.initSolver();
+  return{solve:s=>{try{return Promise.resolve(check(s))}catch(e){return Promise.resolve({err:'fail'})}}};
+}
+function makeSolver(){
+  return new Promise((res,rej)=>{
+    let w,pending=null,done=false;
+    const fallback=()=>{if(done)return;done=true;try{w&&w.terminate()}catch(e){}mainThread().then(res,rej)};
+    try{
+      const src=`importScripts(${LIB.map(u=>JSON.stringify(u)).join(',')});${check.toString()}Cube.initSolver();postMessage({ready:1});onmessage=function(e){var r;try{r=check(e.data)}catch(x){r={err:'fail'}}postMessage(r)};`;
+      w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    }catch(e){fallback();return}
+    w.onmessage=e=>{
+      if(e.data.ready){done=true;res({solve:s=>new Promise(r=>{pending=r;w.postMessage(s)})})}
+      else if(pending){const p=pending;pending=null;p(e.data)}
+    };
+    w.onerror=e=>{e.preventDefault();fallback()};
+  });
+}
+let solverP=null;
+function getSolver(){if(!solverP)solverP=makeSolver();return solverP}
+const EK={pieces:'ePieces',twist:'eTwist',flip:'eFlip',parity:'eParity',fail:'eFail'};
+
+$('bSolve').onclick=()=>solve(true);
+async function solve(user){
+  if(busy)return;
+  if(net.some(v=>!v))return sayK('needAll','err');
+  const bad=KEYS.filter(k=>net.filter(v=>v===k).length!==9).map(k=>[k,net.filter(v=>v===k).length]);
+  if(bad.length)return sayK('counts','err',bad);
+  const cent={};[...FACES].forEach((f,fi)=>cent[net[fi*9+4]]=f);
+  if(Object.keys(cent).length!==6)return sayK('centers','err');
+  if(isSolved(net))return sayK('already','ok');
+  let list;
+  if(mode==='learn'){
+    try{list=lbl(net)}catch(e){return sayK('eFail','err')}
+  }else{
+    sayK('searching');$('bSolve').disabled=true;
+    try{
+      const r=await (await getSolver()).solve(net.map(v=>cent[v]).join(''));
+      if(r.err)return sayK(EK[r.err]||'eFail','err');
+      list=split(r.sol).map((m,i)=>({m,stage:-1,grp:i,alg:'fast'}));
+    }catch(e){return sayK('loadFail','err')}
+    finally{$('bSolve').disabled=false}
+  }
+  start=net.slice();items=list;idx=0;A=net[4];Z=net[31];
+  view.build(start);updateStep();
+  const n=items.filter(it=>!spec(it.m).rot).length;
+  sayK(mode==='learn'?'readyLearn':'readyFast','ok',n);
+  if(user&&matchMedia('(max-width:860px)').matches)$('scene').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+
+// ---------- steps ----------
+let start=null,items=[],idx=0,busy=false,playing=false,A='W',Z='Y';
+const ST=it=>Math.max(1,it.stage)-1;
+function algLabel(it){
+  const a=it.alg;
+  if(a==='pif')return t('aPif',it.rep,it.of);
+  if(a.startsWith('cross:'))return t('aCross',A,a.slice(6));
+  const map={flip:'aFlip',rot:'aRot',aim:'aAim',aimD:'aAimD',pifout:'aPifout',right:'aRight',left:'aLeft',out:'aOut',ycross:'aYcross',sune:'aSune',nik:'aNik'};
+  return map[a]?t(map[a]):'';
+}
+function describe(m){
+  const s=view.readNet(),sp=spec(m);
+  if(sp.rot){
+    const a=apply(s,m);
+    if(m==='z2')return[t('rotZ2'),t('rotZ2Sub',a[4],a[22])];
+    return[t('rotY',m),t('rotYSub',a[22],a[4])];
+  }
+  return[t('turn',m[0],s[FACES.indexOf(m[0])*9+4],m.slice(1)),t('turnSub')];
+}
+function clearSolution(){items=[];idx=0;start=null;playing=false;$('chips').innerHTML='';$('pills').hidden=true;view.drawArrows(null);updateStep()}
+function updateStep(){
+  const box=$('stepBox'),has=items.length>0,learn=has&&items[0].stage>=0;
+  ['bStart','bPrev'].forEach(id=>$(id).disabled=!has||idx===0||busy);
+  $('bNext').disabled=!has||idx>=items.length||busy;
+  $('bPlay').disabled=!has||idx>=items.length&&!playing;
+  $('bPlay').textContent=playing?t('bPause'):t('bPlay');
+  holdLine();
+  if(!has){box.innerHTML=`<p class="idle">${t('idle')}</p>`;$('chips').innerHTML='';return}
+  const cur=items[Math.min(idx,items.length-1)],cs=learn?ST(cur):0;
+  $('pills').hidden=!learn;
+  if(learn){
+    $('pills').innerHTML=[0,1,2,3,4,5,6].map(i=>`<button class="pill${idx>=items.length||i<cs?' done':i===cs?' cur':''}" data-s="${i}">${i+1}. ${t('stT')[i](A,Z)}</button>`).join('');
+    const pc=$('pills').querySelector('.cur');if(pc)$('pills').scrollLeft=pc.offsetLeft-$('pills').offsetLeft-8;
+  }
+  let ch='',lg=null;
+  items.forEach((it,i)=>{
+    if(learn&&ST(it)!==cs)return;
+    if(lg!==null&&it.grp!==lg&&learn)ch+='<span class="gap"></span>';lg=it.grp;
+    ch+=`<button class="chip${spec(it.m).rot?' r':''}${i<idx?' done':i===idx?' cur':''}" data-i="${i}">${it.m}</button>`;
+  });
+  $('chips').innerHTML=ch;
+  if(idx>=items.length){
+    view.drawArrows(null);
+    box.innerHTML=`<div class="step"><div class="mv">✓</div><div><div class="desc">${t('done')}</div><div class="sub">${t('doneSub')}</div></div></div>`;return;
+  }
+  const it=items[idx],[d1,d2]=describe(it.m),lab=algLabel(it);
+  const head=learn?`<p class="stt">${t('stageHead',cs+1,t('stT')[cs](A,Z))}</p><p class="sexp">${t('stE')[cs](A,Z)}</p>`:`<p class="stt">${t('fastHead',idx+1,items.length)}</p>`;
+  box.innerHTML=`${head}${lab?`<span class="alg">${lab}</span>`:''}<div class="step"><div class="mv">${it.m}</div><div><div class="desc">${d1}</div><div class="sub">${d2}</div></div></div>`;
+  if(!busy)view.drawArrows(it.m);
+}
+async function next(){
+  if(busy||idx>=items.length)return;
+  busy=true;view.drawArrows(null);updateStep();
+  await view.animMove(items[idx].m);idx++;busy=false;updateStep();
+}
+async function prev(){
+  if(busy||idx===0)return;
+  busy=true;const m=items[idx-1].m,inv=m[0]+(m[1]==='2'?'2':m[1]==="'"?'':"'");
+  view.drawArrows(null);await view.animMove(inv);idx--;busy=false;updateStep();
+}
+function jumpTo(k){
+  if(busy)return;playing=false;view.build(start);items.slice(0,k).forEach(it=>view.applyMove(it.m));view.renderAll();idx=k;updateStep();
+}
+async function play(){
+  if(playing){playing=false;updateStep();return}
+  playing=true;updateStep();
+  while(playing&&idx<items.length){await next();await new Promise(r=>setTimeout(r,reduce?400:260*view.speed))}
+  playing=false;updateStep();
+}
+$('bNext').onclick=next;$('bPrev').onclick=prev;$('bStart').onclick=()=>jumpTo(0);$('bPlay').onclick=play;
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)jumpTo(+c.dataset.i)});
+$('pills').addEventListener('click',e=>{const p=e.target.closest('.pill');if(!p)return;const k=items.findIndex(it=>ST(it)===+p.dataset.s);if(k>=0)jumpTo(k)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+
+function relang(){I18N.apply();labels();updateStep();if(lastMsg)say(...lastMsg)}
+addEventListener('langchange',relang);
+
+// ---------- start: sample scramble, solved in learning mode ----------
+I18N.apply();labels();
+setNet(applySeq(SOLVED,"R U F' L2 D B' R2 U' F2 L D2 B U2 R' F"),true);
+solve(false);
+sayK('sampleSolved');
+}
+</script>
+</body>
+</html>
